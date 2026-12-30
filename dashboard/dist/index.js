@@ -1,4 +1,4 @@
-// The TensorFold tab: the server's /health, /stats and /v1/models through plugin_api.py, read every 2 s.
+// The TensorFold tab: the server's /health, /stats, /v1/models and /v1/load through plugin_api.py, read every 2 s.
 (function () {
   "use strict";
   const SDK = window.__HERMES_PLUGIN_SDK__;
@@ -39,6 +39,11 @@
     if (!d) return h("p", { className: "text-sm text-muted-foreground" }, "Reading the server…");
     const hl = d.health.ok ? d.health.body : {};
     const st = d.stats.ok ? d.stats.body : {};
+    // with an API key set, /health answers only its status: /stats names the rest and /v1/load has the lanes
+    const about = (k) => hl[k] || st[k];
+    const engine = [about("version") && "TensorFold " + about("version"), about("backend"), about("device")];
+    const lanes = hl.max_batch_size ?? (d.load && d.load.ok ? d.load.body.lanes : undefined);
+    const pc = st.prompt_cache;
     const models = d.models.ok ? d.models.body.data || [] : [];
     const errors = [d.health, d.stats, d.models].filter((x) => !x.ok).map((x) => x.error);
     const drafted = st.mtp_drafted_total, accepted = st.mtp_accepted_total;
@@ -49,10 +54,10 @@
       errors.length ? h("p", { className: "text-sm text-destructive" }, errors.join(" · ")) : null,
       h("div", { className: "grid gap-4 md:grid-cols-2" },
         h(Box, { title: "Model", rows: [
-          ["served", hl.model || "–"],
+          ["served", about("model") || "–"],
           ["context", models.length ? num(models[0].context_length) + " tokens" : "–"],
-          ["streams at once", num(hl.max_batch_size)],
-          ["engine", [hl.version && "TensorFold " + hl.version, hl.backend, hl.device].filter(Boolean).join(" · ") || "–"],
+          ["streams at once", num(lanes)],
+          ["engine", engine.filter(Boolean).join(" · ") || "–"],
         ] }),
         h(Box, { title: "Now", rows: [
           ["decode", num(st.decode_tokens_per_second, 1) + " tok/s"],
@@ -68,8 +73,9 @@
         ] }),
         h(Box, { title: "Memory", rows: [
           ["active", gib(st.memory && st.memory.active)],
-          ["cache", gib(st.memory && st.memory.cache)],
+          ["allocator cache", gib(st.memory && st.memory.cache)],
           ["peak", gib(st.memory && st.memory.peak)],
+          ...(pc ? [["prompt cache", gib(pc.bytes) + " of " + gib(pc.budget_bytes)]] : []),
         ] })));
   }
 

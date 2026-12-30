@@ -3,7 +3,7 @@
 A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin for [TensorFold](https://github.com/ashhart/TensorFold)'s native server:
 
 - **A model provider.** TensorFold appears in Hermes' model picker as "TensorFold". Hermes reads the served models from the server's `/v1/models` and each model's context window from the same list.
-- **A dashboard tab.** The web dashboard gets a TensorFold page with the server's model, speed, streams, token counts, MTP acceptance and memory, read from its `/health`, `/stats` and `/v1/models` every 2 s.
+- **A dashboard tab.** The web dashboard gets a TensorFold page with the server's model, speed, streams, token counts, MTP acceptance and memory, read from its `/health`, `/stats`, `/v1/models` and `/v1/load` every 2 s.
 
 ![The TensorFold tab in Hermes' dashboard, against a DGX Spark](docs/dashboard-tab.png)
 
@@ -41,7 +41,7 @@ Hermes' agent loop sends no `tool_choice`, so the server's `auto` applies. Some 
 ## What it does on your machine
 
 - It registers one model provider and one dashboard tab, and nothing else: no tools, hooks, commands, skills or background threads.
-- It connects only to the TensorFold server at `TENSORFOLD_BASE_URL` (the loopback default unless you set it): Hermes' own client sends the chat requests, the provider reads `/v1/models` for the context window, and the tab's route reads `/health`, `/stats` and `/v1/models`. The API key goes only to that server, from the tab's route on the dashboard's side, never to the browser.
+- It connects only to the TensorFold server at `TENSORFOLD_BASE_URL` (the loopback default unless you set it): Hermes' own client sends the chat requests, the provider reads `/v1/models` for the context window, and the tab's route reads `/health`, `/stats`, `/v1/models` and `/v1/load`. The API key goes only to that server, from the tab's route on the dashboard's side, never to the browser.
 - It reads and writes no files, starts no processes and reports nothing anywhere.
 
 ## Checked with

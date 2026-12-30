@@ -1,4 +1,4 @@
-"""The TensorFold tab's one route: the server's /health, /stats and /v1/models read here, so its key stays server-side."""
+"""The TensorFold tab's one route: the server's status routes are read here, so its key stays server-side."""
 
 import asyncio
 import json
@@ -34,5 +34,6 @@ def _get(path: str) -> dict:
 
 @router.get("/summary")
 async def summary():
-    health, stats, models = await asyncio.gather(*(asyncio.to_thread(_get, p) for p in ("/health", "/stats", "/v1/models")))
-    return {"server": _root(), "health": health, "stats": stats, "models": models}
+    paths = ("/health", "/stats", "/v1/models", "/v1/load")
+    health, stats, models, load = await asyncio.gather(*(asyncio.to_thread(_get, p) for p in paths))
+    return {"server": _root(), "health": health, "stats": stats, "models": models, "load": load}

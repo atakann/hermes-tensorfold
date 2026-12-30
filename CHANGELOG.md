@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Model box is filled when the server has an API key: `/health` then answers only its status, so the tab reads the model, version, backend and device from `/stats` and the streams at once from `/v1/load` (#1, thanks @popsy-blue).
+- The Memory box shows the prompt cache and its budget; the allocator's own cache is labelled as such.
 - Tests: the provider and the dashboard route against a fake TensorFold server on loopback, with Hermes' modules stubbed.
 - CI on Python 3.12 and 3.13: ruff check, ruff format --check and pytest.
 

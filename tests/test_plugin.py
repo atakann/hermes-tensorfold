@@ -106,12 +106,13 @@ def test_dashboard_root_drops_v1():
     assert api._root() == "http://127.0.0.1:8080"
 
 
-def test_summary_reads_three_routes_with_the_key(server):
+def test_summary_reads_the_routes_with_the_key(server):
     SECRETS.clear()
     SECRETS.update(TENSORFOLD_BASE_URL=server + "/v1", TENSORFOLD_API_KEY="k")
     out = asyncio.run(api.summary())
     assert out["health"]["ok"] and out["models"]["ok"]
     assert out["stats"] == {"ok": False, "error": "/stats: HTTP 404 (start the server with --dashboard)"}
+    assert {p for p, _ in FakeTensorFold.seen} == {"/health", "/stats", "/v1/models", "/v1/load"}
     assert {a for _, a in FakeTensorFold.seen} == {"Bearer k"}
 
 
